@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>أبو جنة - طلب جبس</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --clay-bg: #f0f2f5;
+            --clay-element: #e8eaed;
+            --clay-shadow-light: #ffffff;
+            --clay-shadow-dark: #b0b3b8;
+            --accent-purple: #7c3aed;
+            --accent-purple-dark: #6d28d9;
+            --accent-purple-light: #a78bfa;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+        
+        body, html {
+            height: 100%; 
+            width: 100%; 
+            overflow: hidden;
+            background: var(--clay-bg); 
+            font-family: 'Tajawal', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .app-frame {
+            width: 100vw; 
+            height: 100vh; 
+            height: 100dvh;
+            position: relative;
+            background: var(--clay-bg); 
+            overflow: hidden;
+        }
+
+        .screen {
+            position: absolute; 
+            inset: 0; 
+            width: 100%; 
+            height: 100%;
+            display: none; 
+            flex-direction: column; 
+            z-index: 10;
+        }
+        .screen.active { display: flex; }
+
+        .clay-element {
+            background: var(--clay-element);
+            box-shadow: 8px 8px 16px var(--clay-shadow-dark), -8px -8px 16px var(--clay-shadow-light);
+            border-radius: 24px;
+        }
+        .clay-element-inset {
+            background: var(--clay-bg);
+            box-shadow: inset 6px 6px 12px var(--clay-shadow-dark), inset -6px -6px 12px var(--clay-shadow-light);
+            border-radius: 24px;
+        }
+        .clay-btn {
+            background: var(--clay-element);
+            border-radius: 20px;
+            padding: 18px 24px;
+            font-weight: 900;
+            color: var(--text-primary);
+            box-shadow: 8px 8px 16px var(--clay-shadow-dark), -8px -8px 16px var(--clay-shadow-light);
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 1.1rem;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .clay-btn:active {
+            box-shadow: inset 6px 6px 12px var(--clay-shadow-dark), inset -6px -6px 12px var(--clay-shadow-light);
+            transform: scale(0.97);
+        }
+
+        .splash-video-container { 
+            position: absolute; 
+            inset: 0; 
+            z-index: 1; 
+            clip-path: inset(1% 0 1% 0);
+        }
+        .bg-video { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            transform: scaleX(-1);
+        }
+        .video-overlay { 
+            position: absolute; 
+            inset: 0; 
+            background: linear-gradient(to bottom, transparent, rgba(240, 242, 245, 0.98)); 
+            z-index: 2; 
+        }
+
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            margin: 12px 16px;
+        }
+        .tab-badge {
+            background: var(--clay-element);
+            border-radius: 20px;
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: inset 4px 4px 8px var(--clay-shadow-dark), inset -4px -4px 8px var(--clay-shadow-light);
+            color: var(--accent-purple);
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+        .tab-icon { 
+            width: 32px; 
+            height: 32px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+
+        .menu-container { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 8px 16px 20px; 
+            -webkit-overflow-scrolling: touch;
+        }
+        .menu-container::-webkit-scrollbar { width: 0; background: transparent; }
+
+        .product-card {
+            background: var(--clay-element);
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 8px 8px 16px var(--clay-shadow-dark), -8px -8px 16px var(--clay-shadow-light);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .product-card:active {
+            box-shadow: inset 6px 6px 12px var(--clay-shadow-dark), inset -6px -6px 12px var(--clay-shadow-light);
+            transform: scale(0.98);
+        }
+
+        .product-thumb {
+            width: 70px; 
+            height: 70px; 
+            min-width: 70px;
+            border-radius: 18px;
+            background: var(--clay-bg);
+            box-shadow: inset 4px 4px 8px var(--clay-shadow-dark), inset -4px -4px 8px var(--clay-shadow-light);
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            padding: 8px;
+            overflow: hidden;
+        }
+        .product-thumb img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: contain; 
+        }
+
+        .product-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* ═══════════ النافذة السفلية - محسنة ═══════════ */
+        .bottom-sheet {
+            position: absolute; 
+            bottom: -100%; 
+            left: 0; 
+            width: 100%; 
+            background: var(--clay-element);
+            border-radius: 28px 28px 0 0;
+            box-shadow: 0 -8px 30px rgba(0,0,0,0.08), inset 2px 2px 6px var(--clay-shadow-light), inset -2px -2px 6px var(--clay-shadow-dark);
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1); 
+            z-index: 100; 
+            padding: 20px 20px 28px;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .bottom-sheet.open { 
+            transform: translateY(-100%); 
+            bottom: 0; 
+        }
+
+        .sheet-handle {
+            width: 50px; 
+            height: 5px; 
+            background: var(--clay-bg);
+            border-radius: 20px; 
+            box-shadow: inset 2px 2px 4px var(--clay-shadow-dark), inset -2px -2px 4px var(--clay-shadow-light);
+            margin-bottom: 16px;
+            flex-shrink: 0;
+        }
+
+        /* صورة المنتج - حجم متجاوب */
+        .product-hero {
+            width: 100%;
+            height: clamp(160px, 22vh, 200px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            background: var(--clay-bg);
+            border-radius: 20px;
+            box-shadow: inset 6px 6px 12px var(--clay-shadow-dark), inset -6px -6px 12px var(--clay-shadow-light);
+            padding: 16px;
+            flex-shrink: 0;
+        }
+        .product-hero img { 
+            max-width: 100%; 
+            max-height: 100%; 
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+        }
+
+        /* اسم المنتج */
+        .sheet-product-name {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sheet-product-price {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        /* شريط الجوائز - مدمج */
+        .prize-ticker {
+            width: 100%; 
+            height: 40px; 
+            background: var(--clay-bg);
+            border-radius: 20px; 
+            margin: 8px 0; 
+            overflow: hidden; 
+            position: relative;
+            box-shadow: inset 4px 4px 8px var(--clay-shadow-dark), inset -4px -4px 8px var(--clay-shadow-light);
+            flex-shrink: 0;
+        }
+        .prize-text {
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-weight: 800; 
+            font-size: 0.72rem; 
+            color: var(--accent-purple); 
+            opacity: 0; 
+            transform: translateY(6px); 
+            transition: 0.3s ease;
+            padding: 0 10px; 
+            text-align: center;
+        }
+        .prize-text.active { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+
+        .prize-hint {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+
+        /* عداد */
+        .qty-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 12px 0;
+            width: 100%;
+            flex-shrink: 0;
+        }
+        .qty-btn {
+            width: 48px; 
+            height: 48px; 
+            border-radius: 24px;
+            background: var(--clay-element);
+            box-shadow: 6px 6px 12px var(--clay-shadow-dark), -6px -6px 12px var(--clay-shadow-light);
+            border: none; 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: var(--text-primary);
+            cursor: pointer; 
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .qty-btn:active {
+            box-shadow: inset 4px 4px 8px var(--clay-shadow-dark), inset -4px -4px 8px var(--clay-shadow-light);
+            color: var(--accent-purple);
+        }
+        .qty-display {
+            min-width: 60px; 
+            text-align: center; 
+            font-size: 2rem; 
+            font-weight: 900;
+            color: var(--text-primary); 
+            background: var(--clay-bg);
+            border-radius: 18px; 
+            padding: 8px 16px;
+            box-shadow: inset 4px 4px 8px var(--clay-shadow-dark), inset -4px -4px 8px var(--clay-shadow-light);
+        }
+
+        /* ملخص الطلب */
+        .order-summary {
+            width: 100%;
+            background: var(--clay-bg);
+            border-radius: 20px;
+            padding: 14px 16px;
+            margin: 6px 0 12px;
+            box-shadow: inset 4px 4px 8px var(--clay-shadow-dark), inset -4px -4px 8px var(--clay-shadow-light);
+            flex-shrink: 0;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 4px;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            font-size: 0.9rem;
+        }
+        .summary-row:last-child {
+            border-bottom: none;
+            font-weight: 900;
+            font-size: 1.05rem;
+            padding-top: 10px;
+        }
+
+        /* زر تأكيد - بنفس ألوان التصميم */
+        .confirm-btn {
+            background: var(--accent-purple);
+            color: white;
+            box-shadow: 6px 6px 14px var(--accent-purple-dark), -6px -6px 14px var(--accent-purple-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            font-size: 1.1rem;
+            padding: 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: 900;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+        .confirm-btn:active {
+            box-shadow: inset 6px 6px 12px rgba(0,0,0,0.2), inset -6px -6px 12px rgba(255,255,255,0.1);
+            transform: scale(0.97);
+            background: var(--accent-purple-dark);
+        }
+
+        .confirm-btn-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        /* حالة الموقع */
+        .location-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            margin-top: 6px;
+            padding: 6px 14px;
+            border-radius: 16px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+        .location-status.success {
+            background: rgba(124, 58, 237, 0.08);
+            color: var(--accent-purple);
+        }
+        .location-status.pending {
+            background: rgba(124, 58, 237, 0.05);
+            color: var(--text-secondary);
+        }
+        .location-status.error {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .progress-bar-bg {
+            background: var(--clay-element); 
+            border-radius: 30px;
+            box-shadow: inset 4px 4px 8px var(--clay-shadow-dark), inset -4px -4px 8px var(--clay-shadow-light);
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: var(--accent-purple); 
+            box-shadow: 0 0 12px rgba(124, 58, 237, 0.5);
+            border-radius: 30px; 
+            height: 100%; 
+            transition: width 3s ease-out;
+        }
+
+        .header-btn {
+            width: 46px; 
+            height: 46px; 
+            border-radius: 16px;
+            background: var(--clay-element);
+            box-shadow: 5px 5px 10px var(--clay-shadow-dark), -5px -5px 10px var(--clay-shadow-light);
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            cursor: pointer; 
+            border: none; 
+            font-size: 26px;
+        }
+        .header-btn:active {
+            box-shadow: inset 4px 4px 8px var(--clay-shadow-dark), inset -4px -4px 8px var(--clay-shadow-light);
+        }
+
+        .vehicle-card {
+            background: var(--clay-element); 
+            border-radius: 28px; 
+            padding: 18px 22px;
+            box-shadow: 8px 8px 16px var(--clay-shadow-dark), -8px -8px 16px var(--clay-shadow-light);
+            transition: all 0.2s ease; 
+            border: 3px solid transparent;
+            cursor: pointer;
+        }
+        .vehicle-card.selected {
+            box-shadow: inset 6px 6px 12px var(--clay-shadow-dark), inset -6px -6px 12px var(--clay-shadow-light);
+            border-color: var(--accent-purple);
+        }
+
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-accent { color: var(--accent-purple); }
+
+        .warning-badge {
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 16px;
+            margin-bottom: 6px;
+            flex-shrink: 0;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.15);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 90;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-frame">
+    <!-- ═══════════ شاشة البداية ═══════════ -->
+    <div id="screen-splash" class="screen active">
+        <div class="splash-video-container">
+            <video class="bg-video" autoplay loop muted playsinline>
+                <source src="https://b.top4top.io/m_37512exsd0.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay"></div>
+        </div>
+        <div class="flex flex-col items-center justify-end h-full pb-20 relative z-10 px-6">
+            <h1 class="text-6xl font-black mb-8 drop-shadow-lg" style="color: var(--accent-purple); text-shadow: 4px 4px 8px rgba(0,0,0,0.05);">أبو جنة</h1>
+            <div class="w-64 progress-bar-bg h-3 mb-10">
+                <div id="fill" class="progress-fill w-0"></div>
+            </div>
+            <button id="entry-btn" class="clay-btn w-full max-w-xs opacity-0 transition-opacity duration-500" onclick="showScreen('screen-vehicle')">
+                دخول القائمة
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════ شاشة اختيار المركبة ═══════════ -->
+    <div id="screen-vehicle" class="screen p-6 justify-center items-center">
+        <h2 class="text-3xl font-black mb-10 text-primary text-center">اختر وسيلة التوصيل</h2>
+        <div class="w-full max-w-md space-y-5">
+            <div id="moto" class="vehicle-card" onclick="setVehicle('moto')">
+                <div class="flex items-center gap-5">
+                    <div class="w-24 h-24 rounded-2xl clay-element-inset flex items-center justify-center p-2">
+                        <img src="https://f.top4top.io/p_3751fz3hb0.png" class="w-full" alt="دراجة نارية">
+                    </div>
+                    <div>
+                        <p class="font-black text-xl text-primary">دراجة نارية</p>
+                        <p class="text-secondary text-sm mt-1">للكرتون الواحد فقط</p>
+                    </div>
+                </div>
+            </div>
+            <div id="trike" class="vehicle-card" onclick="setVehicle('trike')">
+                <div class="flex items-center gap-5">
+                    <div class="w-24 h-24 rounded-2xl clay-element-inset flex items-center justify-center p-2">
+                        <img src="https://i.top4top.io/p_3751gvvxu0.png" class="w-full" alt="ستوتة">
+                    </div>
+                    <div>
+                        <p class="font-black text-xl text-primary">ستوتة حمولة</p>
+                        <p class="text-secondary text-sm mt-1">للطلبات المتعددة (حتى 15 كرتون)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="clay-btn w-full max-w-md mt-12" onclick="goToMenu()">متابعة</button>
+    </div>
+
+    <!-- ═══════════ شاشة المنيو ═══════════ -->
+    <div id="screen-menu" class="screen">
+        <div class="flex items-center justify-between px-5 pt-4 pb-2">
+            <button class="header-btn" onclick="showScreen('screen-vehicle')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <span class="font-black text-2xl text-primary">منتجات أبو جنة</span>
+            <div class="w-12"></div>
+        </div>
+
+        <div class="tab-container">
+            <div class="tab-badge">
+                <span class="tab-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 5L8 19H16L19 5H5Z" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.15" stroke-linejoin="round"/>
+                        <path d="M7 8H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 1.5"/>
+                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.1"/>
+                        <path d="M10 15.5H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span>الأجباس</span>
+            </div>
+        </div>
+
+        <div class="menu-container">
+            <div class="product-card" onclick="openProduct('shamiya')">
+                <div class="product-thumb">
+                    <img src="https://g.top4top.io/p_3758wglfc0.png" alt="جبس الشامية" loading="eager">
+                </div>
+                <div class="product-info">
+                    <p class="font-black text-lg text-primary">كرتون جبس الشامية</p>
+                    <p class="text-accent font-black text-xl">10,500 د.ع</p>
+                </div>
+            </div>
+            
+            <div class="product-card" onclick="openProduct('pistachio')">
+                <div class="product-thumb">
+                    <img src="https://k.top4top.io/p_3753lb9hv0.png" alt="جبس بالفستق" loading="eager">
+                </div>
+                <div class="product-info">
+                    <p class="font-black text-lg text-primary">كرتون جبس بنكهة الفستق</p>
+                    <p class="text-accent font-black text-xl">10,500 د.ع</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ Overlay ═══════════ -->
+    <div id="overlay" class="overlay hidden" onclick="closeSheet()"></div>
+
+    <!-- ═══════════ النافذة السفلية - تصميم متجاوب ═══════════ -->
+    <div id="sheet" class="bottom-sheet">
+        <!-- مقبض -->
+        <div class="sheet-handle"></div>
+        
+        <!-- صورة المنتج - حجم متناسب -->
+        <div class="product-hero">
+            <img id="sheet-image" src="" alt="صورة المنتج">
+        </div>
+        
+        <!-- اسم المنتج -->
+        <h3 id="sheet-title" class="sheet-product-name"></h3>
+        <p class="sheet-product-price">سعر الكرتون: <span class="font-black text-accent">10,500 د.ع</span></p>
+        
+        <!-- شريط الجوائز -->
+        <div class="prize-ticker" id="prizeTicker">
+            <div class="prize-text active">🚗 اجمع حروف (أبو جنة) واربح سيارة MG 2025</div>
+            <div class="prize-text">📱 مليون مشاهدة = آيفون 17</div>
+            <div class="prize-text">🎮 2.5 مليون مشاهدة = بلايستيشن 5</div>
+            <div class="prize-text">🛵 5 مليون مشاهدة = ستوتة جديدة</div>
+        </div>
+        
+        <p class="prize-hint">✨ صور فكرة جميلة عن جبس أبو جنة واربح جوائز ✨</p>
+        
+        <!-- تحذير الحد الأقصى -->
+        <div id="max-warning" class="warning-badge hidden">
+            ⚠️ الحد الأقصى: <span id="max-limit"></span> كرتون فقط
+        </div>
+        
+        <!-- عداد الكمية -->
+        <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <span id="qty" class="qty-display">1</span>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+        
+        <!-- ملخص الطلب -->
+        <div class="order-summary">
+            <div class="summary-row">
+                <span class="text-secondary">عدد الكراتين</span>
+                <span id="summary-qty" class="font-bold text-primary">1</span>
+            </div>
+            <div class="summary-row">
+                <span class="text-secondary">سعر الكرتون الواحد</span>
+                <span class="font-bold text-primary">10,500 د.ع</span>
+            </div>
+            <div class="summary-row">
+                <span class="text-secondary">إجمالي المنتجات</span>
+                <span id="summary-products" class="font-bold text-primary">10,500 د.ع</span>
+            </div>
+            <div class="summary-row">
+                <span class="text-secondary">تكلفة التوصيل</span>
+                <span class="font-bold text-primary">2,500 د.ع</span>
+            </div>
+            <div class="summary-row">
+                <span>💰 الإجمالي الكلي</span>
+                <span id="summary-total" class="font-black text-accent">13,000 د.ع</span>
+            </div>
+            <p class="text-secondary text-xs mt-3 text-center">* تكلفة التوصيل قابلة للتفاوض حسب المنطقة</p>
+        </div>
+        
+        <!-- زر التأكيد - بنفس لون التصميم -->
+        <button class="confirm-btn" onclick="sendToWhatsApp()">
+            <svg class="confirm-btn-icon" viewBox="0 0 24 24" fill="white">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            تأكيد الطلب عبر واتساب
+        </button>
+        
+        <!-- حالة الموقع -->
+        <div id="location-status" class="location-status pending">
+            <span id="location-icon">📍</span>
+            <span id="location-text">جاري تحديد موقعك...</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ═══════════ حالة التطبيق ═══════════
+    let vehicleType = null;
+    let currentProduct = null;
+    let quantity = 1;
+    let prizeIndex = 0;
+    let userLocation = null;
+    let googleMapsLink = '';
+    let locationReady = false;
+
+    const WHATSAPP_NUMBER = '9647783691496';
+
+    const PRODUCTS = {
+        shamiya: {
+            name: 'كرتون جبس الشامية',
+            image: 'https://g.top4top.io/p_3758wglfc0.png',
+            unitPrice: 10500
+        },
+        pistachio: {
+            name: 'كرتون جبس بنكهة الفستق',
+            image: 'https://k.top4top.io/p_3753lb9hv0.png',
+            unitPrice: 10500
+        }
+    };
+
+    const DELIVERY_FEE = 2500;
+
+    // ═══════════ التهيئة ═══════════
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            document.getElementById('fill').style.width = '100%';
+        }, 100);
+        
+        setTimeout(() => {
+            document.getElementById('entry-btn').classList.replace('opacity-0', 'opacity-100');
+        }, 3100);
+        
+        setInterval(rotatePrizes, 3200);
+    });
+
+    // ═══════════ تحديد الموقع ═══════════
+    function requestLocation() {
+        const statusEl = document.getElementById('location-status');
+        const iconEl = document.getElementById('location-icon');
+        const textEl = document.getElementById('location-text');
+        
+        locationReady = false;
+        userLocation = null;
+        googleMapsLink = '';
+        
+        statusEl.className = 'location-status pending';
+        iconEl.textContent = '📍';
+        textEl.textContent = 'جاري تحديد موقعك...';
+        
+        if (!navigator.geolocation) {
+            statusEl.className = 'location-status error';
+            iconEl.textContent = '❌';
+            textEl.textContent = 'المتصفح لا يدعم تحديد الموقع';
+            googleMapsLink = 'https://maps.google.com';
+            locationReady = true;
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                userLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+                googleMapsLink = `https://maps.google.com/?q=${userLocation.lat},${userLocation.lng}`;
+                locationReady = true;
+                
+                statusEl.className = 'location-status success';
+                iconEl.textContent = '✅';
+                textEl.textContent = `تم تحديد موقعك (دقة: ±${Math.round(position.coords.accuracy)}م)`;
+            },
+            (error) => {
+                let msg = 'تعذر تحديد الموقع';
+                if (error.code === error.PERMISSION_DENIED) msg = 'تم رفض إذن الموقع';
+                else if (error.code === error.POSITION_UNAVAILABLE) msg = 'إشارة GPS غير متوفرة';
+                else if (error.code === error.TIMEOUT) msg = 'انتهت مهلة التحديد';
+                
+                statusEl.className = 'location-status error';
+                iconEl.textContent = '⚠️';
+                textEl.textContent = msg + ' - يمكنك المتابعة';
+                
+                googleMapsLink = 'https://maps.google.com';
+                locationReady = true;
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    }
+
+    // ═══════════ التنقل ═══════════
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function setVehicle(type) {
+        vehicleType = type;
+        document.getElementById('moto').classList.toggle('selected', type === 'moto');
+        document.getElementById('trike').classList.toggle('selected', type === 'trike');
+        quantity = 1;
+        updateQuantityDisplay();
+    }
+
+    function goToMenu() {
+        if (!vehicleType) {
+            alert('⚠️ الرجاء اختيار وسيلة التوصيل أولاً');
+            return;
+        }
+        showScreen('screen-menu');
+    }
+
+    // ═══════════ المنتج ═══════════
+    function openProduct(productId) {
+        currentProduct = productId;
+        const product = PRODUCTS[productId];
+        
+        document.getElementById('sheet-title').textContent = product.name;
+        document.getElementById('sheet-image').src = product.image;
+        
+        quantity = 1;
+        updateQuantityDisplay();
+        updateOrderSummary();
+        updateMaxWarning();
+        
+        requestLocation();
+        
+        document.getElementById('overlay').classList.remove('hidden');
+        document.getElementById('sheet').classList.add('open');
+    }
+
+    function closeSheet() {
+        document.getElementById('overlay').classList.add('hidden');
+        document.getElementById('sheet').classList.remove('open');
+    }
+
+    // ═══════════ الكمية ═══════════
+    function changeQty(delta) {
+        const maxLimit = (vehicleType === 'moto') ? 1 : 15;
+        const newQty = quantity + delta;
+        
+        if (newQty >= 1 && newQty <= maxLimit) {
+            quantity = newQty;
+            updateQuantityDisplay();
+            updateOrderSummary();
+        }
+        updateMaxWarning();
+    }
+
+    function updateQuantityDisplay() {
+        document.getElementById('qty').textContent = quantity;
+    }
+
+    function updateMaxWarning() {
+        const maxLimit = (vehicleType === 'moto') ? 1 : 15;
+        const warningEl = document.getElementById('max-warning');
+        const limitSpan = document.getElementById('max-limit');
+        
+        if (quantity >= maxLimit) {
+            warningEl.classList.remove('hidden');
+            limitSpan.textContent = maxLimit;
+        } else {
+            warningEl.classList.add('hidden');
+        }
+    }
+
+    function updateOrderSummary() {
+        const productsTotal = quantity * PRODUCTS[currentProduct].unitPrice;
+        const grandTotal = productsTotal + DELIVERY_FEE;
+        
+        document.getElementById('summary-qty').textContent = quantity;
+        document.getElementById('summary-products').textContent = productsTotal.toLocaleString() + ' د.ع';
+        document.getElementById('summary-total').textContent = grandTotal.toLocaleString() + ' د.ع';
+    }
+
+    function rotatePrizes() {
+        const texts = document.querySelectorAll('.prize-text');
+        if (texts.length === 0) return;
+        texts[prizeIndex].classList.remove('active');
+        prizeIndex = (prizeIndex + 1) % texts.length;
+        texts[prizeIndex].classList.add('active');
+    }
+
+    // ═══════════ واتساب ═══════════
+    function sendToWhatsApp() {
+        if (!locationReady) {
+            requestLocation();
+            setTimeout(() => {
+                if (locationReady) sendToWhatsApp();
+            }, 2000);
+            return;
+        }
+
+        const product = PRODUCTS[currentProduct];
+        const productsTotal = quantity * product.unitPrice;
+        const grandTotal = productsTotal + DELIVERY_FEE;
+        const vehicleName = (vehicleType === 'moto') ? 'دراجة نارية 🏍️' : 'ستوتة حمولة 🛺';
+        
+        let message = '';
+        message += '🛒 *طلب جديد من تطبيق أبو جنة*\n';
+        message += '━━━━━━━━━━━━━━━━\n\n';
+        message += `📦 *المنتج:* ${product.name}\n`;
+        message += `🔢 *الكمية:* ${quantity} كرتون\n`;
+        message += `💵 *سعر الكرتون:* ${product.unitPrice.toLocaleString()} د.ع\n`;
+        message += `📦 *إجمالي المنتجات:* ${productsTotal.toLocaleString()} د.ع\n`;
+        message += `🚚 *تكلفة التوصيل:* ${DELIVERY_FEE.toLocaleString()} د.ع\n`;
+        message += `💰 *الإجمالي الكلي:* ${grandTotal.toLocaleString()} د.ع\n`;
+        message += `🛵 *وسيلة التوصيل:* ${vehicleName}\n\n`;
+        
+        if (userLocation) {
+            message += `📍 *موقع الزبون:* ${googleMapsLink}\n`;
+            message += `   (${userLocation.lat.toFixed(6)}, ${userLocation.lng.toFixed(6)})\n\n`;
+        } else {
+            message += `📍 *لم يتم تحديد الموقع*\n\n`;
+        }
+        
+        message += '💬 *ملاحظة:* تكلفة التوصيل قابلة للتفاوض حسب قرب أو بعد المنطقة.';
+        
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+        closeSheet();
+    }
+</script>
+
+</body>
+</html>
